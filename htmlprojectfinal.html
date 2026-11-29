@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Travel Weather and Clothing Guide</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #eef5fb;
+      margin: 0;
+      padding: 16px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #1e6091;
+    }
+
+    .box {
+      background-color: white;
+      max-width: 900px;
+      margin: 10px auto;
+      padding: 16px;
+      border-radius: 8px;
+    }
+
+    select, input {
+      padding: 8px;
+      font-size: 16px;
+      margin-bottom: 8px;
+    }
+
+    button {
+      padding: 8px 14px;
+      font-size: 16px;
+      background-color: #1e6091;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .message {
+      color: #b03a2e;
+      font-weight: bold;
+    }
+
+    .card {
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 10px;
+      margin: 10px 0;
+    }
+
+    .icon {
+      font-size: 36px;
+    }
+
+    .wide {
+      color: #d35400;
+      font-weight: bold;
+    }
+
+    .advice {
+      background-color: #fef9e7;
+      padding: 8px;
+      border-left: 5px solid #f4d03f;
+    }
+
+    .note {
+      text-align: center;
+      font-size: 13px;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Travel Weather and Clothing Guide</h1>
+
+  <!-- Step 1: choose a city and type the number of trip days -->
+  <div class="box">
+    <h3>Plan Your Trip</h3>
+
+    <p>Choose a city:</p>
+    <select id="citySelect">
+      <option value="0">Paris, France</option>
+      <option value="1">Dubai, UAE</option>
+      <option value="2">Tokyo, Japan</option>
+      <option value="3">Oslo, Norway</option>
+      <option value="4">London, UK</option>
+      <option value="5">Amritsar, India</option>
+      <option value="6">New York, USA</option>
+      <option value="7">Sydney, Australia</option>
+      <option value="8">Cairo, Egypt</option>
+      <option value="9">Bangkok, Thailand</option>
+      <option value="10">Mumbai, India</option>
+      <option value="11">Reykjavik, Iceland</option>
+    </select>
+
+    <p>How many days is your trip? (1 to 5)</p>
+    <input type="number" id="daysInput" min="1" max="5" value="5">
+
+    <br>
+    <button onclick="showWeather()">Show Forecast</button>
+    <p id="message" class="message"></p>
+  </div>
+
+  <!-- Step 2: the forecast cards appear here -->
+  <div class="box">
+    <h3 id="cityTitle">5-Day Forecast</h3>
+    <div id="result"></div>
+  </div>
+
+  <p class="note">Numbers are sample data for this demo, not live weather.</p>
+
+  <script>
+    // Each city: name, typical temperature, humidity and rain chance
+    var cities = [
+      { name: "Paris, France", base: 12, humidity: 70, rain: 45 },
+      { name: "Dubai, UAE", base: 35, humidity: 55, rain: 10 },
+      { name: "Tokyo, Japan", base: 18, humidity: 65, rain: 40 },
+      { name: "Oslo, Norway", base: 0, humidity: 75, rain: 50 },
+      { name: "London, UK", base: 11, humidity: 78, rain: 55 },
+      { name: "Amritsar, India", base: 24, humidity: 60, rain: 25 },
+      { name: "New York, USA", base: 16, humidity: 60, rain: 30 },
+      { name: "Sydney, Australia", base: 20, humidity: 62, rain: 35 },
+      { name: "Cairo, Egypt", base: 27, humidity: 35, rain: 5 },
+      { name: "Bangkok, Thailand", base: 32, humidity: 78, rain: 50 },
+      { name: "Mumbai, India", base: 30, humidity: 80, rain: 60 },
+      { name: "Reykjavik, Iceland", base: 3, humidity: 80, rain: 60 }
+    ];
+
+    // The button runs this code when it is clicked
+    function showWeather() {
+      var choice = document.getElementById("citySelect").value;
+      var city = cities[choice];
+      var message = document.getElementById("message");
+      var result = document.getElementById("result");
+      var title = document.querySelector("#cityTitle");
+
+      // Read the number of days the user typed
+      var days = Number(document.getElementById("daysInput").value);
+
+      // Check that the number is between 1 and 5
+      if (days < 1 || days > 5) {
+        message.textContent = "Please type a number of days from 1 to 5.";
+        result.innerHTML = "";
+        return;
+      }
+
+      message.textContent = "";
+      title.textContent = days + "-Day Forecast: " + city.name;
+      result.innerHTML = "";
+
+      // Only make as many days as the user asked for
+      for (var i = 0; i < days; i++) {
+
+        // A simple pattern: the days repeat as 0, 1, 2, 0, 1
+        var extra = i % 3;
+
+        // Make the numbers for this day
+        var max = city.base + extra;
+        var swing = 6 + extra * 3;
+        var min = max - swing;
+        var rain = city.rain + extra * 5 - 5;
+        var humidity = city.humidity + extra * 2;
+
+        // Keep rain between 0 and 100
+        if (rain < 0) {
+          rain = 0;
+        }
+        if (rain > 100) {
+          rain = 100;
+        }
+
+        // Pick the weather icon and name
+        var icon = "";
+        var weatherName = "";
+        if (min <= 0 && rain >= 40) {
+          icon = "❄️";
+          weatherName = "Snowy Cold";
+        } else if (rain >= 75) {
+          icon = "⛈️";
+          weatherName = "Thunderstorm";
+        } else if (rain >= 45) {
+          icon = "🌦️";
+          weatherName = "Light Rain";
+        } else {
+          icon = "☀️";
+          weatherName = "Sunny Clear";
+        }
+
+        // Write the clothing advice
+        var advice = "";
+        if (min <= 0) {
+          advice = "Freezing night. Pack a heavy coat, gloves and a warm hat.";
+        } else if (min < 10) {
+          advice = "Chilly evening. Pack a light woolen sweater and a windbreaker jacket.";
+        } else {
+          advice = "Mild night. A light jacket is enough.";
+        }
+
+        if (max >= 32) {
+          advice = advice + " Very hot day: wear cotton, sunscreen and a hat.";
+        }
+        if (rain >= 45) {
+          advice = advice + " Rain is likely: bring an umbrella.";
+        }
+
+        // Build the card for this day
+        var card = "<div class='card'>";
+        card = card + "<h4>Day " + (i + 1) + "</h4>";
+        card = card + "<div class='icon'>" + icon + "</div>";
+        card = card + "<p>" + weatherName + "</p>";
+        card = card + "<p>Max: " + max + " °C</p>";
+        card = card + "<p>Min: " + min + " °C</p>";
+        card = card + "<p>Humidity: " + humidity + "%</p>";
+        card = card + "<p>Rain chance: " + rain + "%</p>";
+        card = card + "<p>Day/Night difference: " + swing + " °C</p>";
+
+        if (swing >= 10) {
+          card = card + "<p class='wide'>WIDE temperature swing</p>";
+        }
+
+        card = card + "<p class='advice'>" + advice + "</p>";
+        card = card + "</div>";
+
+        // Add the card to the page
+        result.innerHTML = result.innerHTML + card;
+      }
+    }
+  </script>
+
+</body>
+</html>
